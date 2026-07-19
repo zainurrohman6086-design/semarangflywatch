@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semarang Flywatch v8.5 - Sistem Informasi Spasial Mitigasi Banjir</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --surface-bg: #f8fafc; 
+            --panel-bg: #ffffff; 
+            --primary-bnpb: #ff6b00; 
+            --theme-green: #014c36; /* Warna Hijau Premium Sesuai Screenshot */
+            --text-main: #0f172a; 
+            --border-light: 1px solid #e2e8f0; 
+        }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--surface-bg); 
+            color: var(--text-main); 
+            margin: 0; padding: 0; overflow-x: hidden;
+        }
+        .navbar-premium { 
+            background: var(--panel-bg); 
+            border-bottom: var(--border-light); 
+            padding: 16px 0; position: sticky; top: 0; z-index: 1100; 
+        }
+        .app-page-section { display: none; }
+        .app-page-section.active-page { display: block; }
+        
+        .premium-card { 
+            background: var(--panel-bg); border-radius: 20px; border: var(--border-light); 
+            box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.04); padding: 24px; height: 100%; 
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .premium-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px -5px rgb(0 0 0 / 0.06);
+        }
+
+        /* NEWS SLIDER OVERRIDES */
+        .news-slider-bg {
+            background: #1e293b;
+            color: #fff;
+            padding: 20px 0;
+            border-bottom: 3px solid var(--primary-bnpb);
+        }
+        .carousel-item-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* DOCUMENTATION CAROUSEL SLIDER STYLE */
+        .doc-slider-section {
+            background: #f1f5f9;
+            border-top: var(--border-light);
+            border-bottom: var(--border-light);
+            padding: 40px 0;
+        }
+        .doc-carousel-container {
+            max-width: 850px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            border: var(--border-light);
+        }
+        .doc-carousel-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background-color: #000;
+        }
+        .doc-carousel-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .doc-carousel-caption {
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            padding: 30px 20px 20px 20px !important;
+        }
+        
+        /* TEAM SLIDER STYLE */
+        .team-slider-section {
+            background: #ffffff;
+            border-top: var(--border-light);
+            padding: 50px 0;
+        }
+        .team-card {
+            background: #f8fafc;
+            border: var(--border-light);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .team-avatar-box {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-bnpb);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px auto;
+            font-size: 24px;
+        }
+
+        /* UI MAP RE-DESIGN SESUAI SCREENSHOT SCREEN SI-PENERANG */
+        .map-viewport-wrapper { 
+            display: flex; 
+            height: calc(100vh - 80px); 
+            position: relative; 
+            background-color: #f4f6f9;
+        }
+        #map-engine { width: 100%; height: 100%; z-index: 1; }
+        
+        /* Sidebar Panel Kontrol Kiri */
+        .si-penerang-sidebar {
+            width: 380px;
+            background: #ffffff;
+            border-right: 1px solid #dcdcdc;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .sidebar-header-title {
+            background: var(--theme-green);
+            color: #ffffff;
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .sidebar-nav-tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+        .sidebar-tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            text-transform: uppercase;
+        }
+        .sidebar-tab-item.active-tab {
+            color: var(--theme-green);
+            border-bottom-color: var(--theme-green);
+            background: #ffffff;
+        }
+        .sidebar-content-scroll {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .sidebar-tab-content {
+            display: none;
+        }
+        .sidebar-tab-content.active-content {
+            display: block;
+        }
+        .section-group-box {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .section-group-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .layer-checkbox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 12px;
+            color: #374151;
+            border-bottom: 1px dashed #f3f4f6;
+        }
+        .layer-checkbox-item:last-child { border-bottom: none; }
+        .layer-checkbox-item input[type="checkbox"] {
+            accent-color: var(--theme-green);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Ringkasan Data Spasial Box Kiri Bawah */
+        .ringkasan-spasial-container {
+            background: var(--theme-green);
+            color: white;
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .ringkasan-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .ringkasan-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .ringkasan-badge-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+        .ringkasan-badge-card h5 {
+            margin: 0; font-weight: 800; font-size: 15px;
+        }
+        .ringkasan-badge-card span {
+            font-size: 9px; color: #cbd5e1; display: block; margin-top: 2px; text-transform: uppercase;
+        }
+
+        /* Floating Controls Sesuai Kanan Atas & Bawah Screenshot */
+        .map-floating-action-box {
+            position: absolute; top: 15px; right: 15px; z-index: 1000;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .btn-floating-tool {
+            background: white; border: 1px solid #dcdcdc; padding: 6px 14px;
+            font-size: 12px; font-weight: 600; border-radius: 6px; color: #374151;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); transition: all 0.2s;
+        }
+        .btn-floating-tool:hover { background: #f9fafb; }
+        
+        .basemap-selector-bottom-right {
+            position: absolute; bottom: 15px; right: 15px; z-index: 1000;
+            background: white; border: 1px solid #e5e7eb; border-radius: 8px;
+            padding: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            font-size: 11px; font-weight: 700;
+        }
+        .basemap-option-radio {
+            display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer;
+        }
+        .basemap-option-radio input { accent-color: var(--theme-green); }
+
+        /* Custom Zoom Buttons */
+        .custom-zoom-controls {
+            position: absolute; top: 15px; left: 395px; z-index: 1000;
+            display: flex; flex-direction: column; border-radius: 6px; overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); border: 1px solid #cbd5e1;
+        }
+        .zoom-btn {
+            background: white; width: 32px; height: 32px; display: flex;
+            align-items: center; justify-content: center; font-weight: bold;
+            color: #333; cursor: pointer; border-bottom: 1px solid #e2e8f0;
+            user-select: none;
+        }
+        .zoom-btn:last-child { border-bottom: none; }
+        .zoom-btn:hover { background: #f1f5f9; }
+
+        /* Hasil pencarian geocoding */
+        .search-results-box {
+            position: absolute; top: 35px; left: 0; right: 0; 
+            background: white; border: var(--border-light); 
+            border-radius: 6px; z-index: 2000; max-height: 200px; overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-premium shadow-sm">
+        <div class="container d-flex justify-content-between">
+            <a class="navbar-brand fw-bold text-dark m-0" href="#" onclick="switchAppView('beranda')">
+                <span class="fs-4"><i class="bi bi-radar text-primary me-2" style="color: var(--primary-bnpb) !important;"></i>Semarang <span style="color:var(--primary-bnpb); font-weight:800;">Flywatch</span></span>
+            </a>
+            <div class="d-flex gap-2 bg-light p-1 rounded-3 border">
+                <button id="nav-btn-beranda" class="btn btn-sm btn-dark text-white fw-bold px-3 rounded-2" onclick="switchAppView('beranda')">Beranda</button>
+                <button id="nav-btn-dashboard" class="btn btn-sm text-muted fw-bold px-3 rounded-2" onclick="switchAppView('dashboard')">Dashboard Cuaca & Air</button>
+                <button id="nav-btn-map" class="btn btn-sm text-muted fw-bold px-3 rounded-2" onclick="switchAppView('map')">Peta GIS Spasial</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="page-beranda" class="app-page-section active-page">
+        
+        <div id="newsAutoplaySlider" class="carousel slide news-slider-bg" data-bs-ride="carousel" data-bs-interval="4000">
+            <div class="container">
+                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                    <span class="badge bg-danger animate-pulse"><i class="bi bi-broadcast me-1"></i> SEKILAS INFO BANJIR KOTA</span>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="carousel-item-content">
+                            <h5 class="fw-bold text-warning mb-1">Kondisi Simpang Lima Tergenang Setinggi 20cm akibat Curah Hujan Tinggi</h5>
+                            <p class="small text-white-50 m-0">Laporan Live: Kendaraan roda dua dihimbau mengambil rute alternatif ke arah Jalan Gajahmada.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="carousel-item-content">
+                            <h5 class="fw-bold text-warning mb-1">Rumah Pompa Bulu Drainase Kota Diaktifkan Penuh Mengantisipasi Luapan Air</h5>
+                            <p class="small text-white-50 m-0">Infrastruktur: Petugas DPU bersiaga 24 jam memantau debit air di kawasan Semarang Tengah.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="carousel-item-content">
+                            <h5 class="fw-bold text-warning mb-1">Genangan Air di Kawasan Kota Lama Berangsur Surut, Akses Wisata Dibuka Terbatas</h5>
+                            <p class="small text-white-50 m-0">Update Lapangan: Pompa portable dikerahkan di dekat area Stasiun Tawang malam ini.</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#newsAutoplaySlider" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#newsAutoplaySlider" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+
+        <header class="py-5 bg-light text-center">
+            <div class="container py-2">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3">Platform Penanggulangan Banjir - Perencanaan Wilayah Kota</span>
+                <h1 class="display-5 fw-extrabold" style="font-weight: 800;">Selamat Datang di Semarang Flywatch</h1>
+                <p class="lead text-muted max-width-md mx-auto">Gerbang data geospasial terpadu penanganan genangan air, analisis tata ruang, dan mitigasi prasarana di Kota Semarang.</p>
+            </div>
+        </header>
+
+        <section class="container mb-5">
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="premium-card">
+                        <div class="fs-1 text-primary mb-3" style="color: var(--primary-bnpb) !important;"><i class="bi bi-shield-fill-check"></i></div>
+                        <h5 class="fw-bold">Apa Itu Platform Ini?</h5>
+                        <p class="text-muted small">Semarang Flywatch adalah sistem pemetaan kebencanaan partisipatif untuk mendeteksi ancaman genangan banjir serta analisis daya dukung lingkungan perkotaan secara dini.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="premium-card">
+                        <div class="fs-1 text-success mb-3"><i class="bi bi-lightning-fill"></i></div>
+                        <h5 class="fw-bold">Digunakan Sebagai Apa?</h5>
+                        <p class="text-muted small">Digunakan oleh warga dan perencana kota untuk memantau jalur aman alternatif, kapasitas infrastruktur makro, posko logistik, serta beban guna lahan terdampak.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="premium-card">
+                        <div class="fs-1 text-danger mb-3"><i class="bi bi-people-fill"></i></div>
+                        <h5 class="fw-bold">Siapa Yang Mengelola?</h5>
+                        <p class="text-muted small">Sistem ini dikembangkan secara sinergis bersama masyarakat, ahli planologi, serta dipantau langsung untuk kebutuhan monitoring taktis tata ruang Kota Semarang.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container mb-5">
+            <div class="premium-card bg-light">
+                <div class="row align-items-center">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h5 class="fw-bold m-0"><i class="bi bi-info-circle-fill text-primary me-2"></i>Panduan Cepat Keselamatan</h5>
+                        <p class="text-muted small m-0">Pilih status lingkungan Anda untuk melihat langkah preventif.</p>
+                        <select class="form-select form-select-sm mt-3" id="statusEdukasiSelect" onchange="updateEdukasiMasyarakat(this.value)">
+                            <option value="normal">🟢 Kondisi Semarang Hijau (Normal)</option>
+                            <option value="waspada">🟡 Kondisi Gerimis Lama (Waspada)</option>
+                            <option value="siaga">🔴 Kondisi Banjir Masuk Rumah (Siaga/Evakuasi)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="p-3 bg-white border rounded-3" id="box-edukasi-konten">
+                            <h6 class="fw-bold text-success mb-1">Aman & Kondusif</h6>
+                            <p class="small text-muted m-0">Tetap bersihkan saluran drainase depan rumah secara berkala, pantau intensitas hujan di dashboard cuaca, dan pastikan tidak membuang sampah ke sungai.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="doc-slider-section">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <span class="badge bg-danger text-white fw-bold px-3 py-1 rounded-pill mb-2">Dokumentasi Geofisik Terkini</span>
+                    <h4 class="fw-bold text-dark m-0">Kondisi Lapangan Titik Genangan Air Kota</h4>
+                </div>
+
+                <div id="floodDocumentationSlider" class="carousel slide doc-carousel-container" data-bs-ride="carousel" data-bs-interval="4000">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide-to="0" class="active" aria-current="true"></button>
+                        <button type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide-to="1"></button>
+                        <button type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide-to="2"></button>
+                        <button type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide-to="3"></button>
+                    </div>
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <div class="doc-carousel-img-wrapper">
+                                <img src="gambar1.jpg" alt="Genangan Kaligawe Pantura">
+                                <div class="carousel-caption doc-carousel-caption d-block text-start">
+                                    <h5 class="fw-bold text-warning"><i class="bi bi-truck me-2"></i>Jalur Transportasi Pantura Raya (Genuk-Kaligawe)</h5>
+                                    <p class="small m-0 text-white-50">Kepadatan muatan logistik makro melintasi genangan banjir setinggi roda kendaraan umum.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="doc-carousel-img-wrapper">
+                                <img src="gambar2.jpg" alt="Banjir Kota Lama Semarang">
+                                <div class="carousel-caption doc-carousel-caption d-block text-start">
+                                    <h5 class="fw-bold text-warning"><i class="bi bi-building-fill me-2"></i>Kawasan Cagar Budaya Wisata Kota Lama</h5>
+                                    <p class="small m-0 text-white-50">Laju kendaraan taktis pengamanan melintasi area sekitar ikonik Gereja Blenduk.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="doc-carousel-img-wrapper">
+                                <img src="gambar3.jpg" alt="Banjir Stasiun Semarang Tawang">
+                                <div class="carousel-caption doc-carousel-caption d-block text-start">
+                                    <h5 class="fw-bold text-warning"><i class="bi bi-train-front-fill me-2"></i>Akses Utama Stasiun Semarang Tawang</h5>
+                                    <p class="small m-0 text-white-50">Kondisi halaman luar stasiun yang terendam luapan drainase sekunder wilayah mikro kota.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="doc-carousel-img-wrapper">
+                                <img src="gambar4.jpg" alt="Underpass Tergenang Semarang">
+                                <div class="carousel-caption doc-carousel-caption d-block text-start">
+                                    <h5 class="fw-bold text-warning"><i class="bi bi-car-front-fill me-2"></i>Akses Cekungan Underpass Perkotaan</h5>
+                                    <p class="small m-0 text-white-50">Kendaraan roda empat membelah arus genangan luapan debit air sungai yang tinggi.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#floodDocumentationSlider" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="team-slider-section">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <span class="badge bg-dark text-white fw-bold px-3 py-1 rounded-pill mb-2">Penyusun Sistem Informasi Perencanaan</span>
+                    <h4 class="fw-bold text-dark m-0">Tim Pengembang Semarang Flywatch</h4>
+                </div>
+                
+                <div id="teamCarouselSlider" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <div class="row g-3 justify-content-center">
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill-gear"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Muhammad Denianto</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">Spatial Web Engineer</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill-lock"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Muhammad Zainur Rohman</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">GIS Overlay Analyst</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Khoirunnisa</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">Urban Planning Specialist</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="row g-3 justify-content-center">
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Raka Agung Mahardika</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">Data Infrastructure Planner</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Rio Febrianto</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">Disaster Mitigation Surveyor</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="team-card">
+                                        <div class="team-avatar-box"><i class="bi bi-person-fill"></i></div>
+                                        <h6 class="fw-bold mb-1 text-dark">Alia Fatika Sari</h6>
+                                        <small class="text-muted d-block" style="font-size: 11px;">Zonasi Data Coordinator</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-sm btn-outline-dark px-2 py-0 me-1" type="button" data-bs-target="#teamCarouselSlider" data-bs-slide="prev">
+                            <i class="bi bi-chevron-left small"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-dark px-2 py-0" type="button" data-bs-target="#teamCarouselSlider" data-bs-slide="next">
+                            <i class="bi bi-chevron-right small"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-white border-top py-5">
+            <div class="container">
+                <h4 class="fw-bold text-center text-dark mb-4"><i class="bi bi-telephone-fill text-danger me-2"></i>Kontak Darurat Penyelamatan & Evakuasi</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-4 border rounded-3 bg-danger bg-opacity-10 border-danger d-flex justify-content-between align-items-center">
+                            <div><h6 class="fw-bold text-danger m-0">BPBD Kota Semarang</h6><small class="text-muted">Evakuasi utama warga & Logistik</small></div>
+                            <a href="tel:112" class="btn btn-danger fw-bold">Hubungi 112</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-4 border rounded-3 bg-dark bg-opacity-10 d-flex justify-content-between align-items-center">
+                            <div><h6 class="fw-bold m-0">Ambulans Hebat Pemkot</h6><small class="text-muted">Kedaruratan Medis Gratis</small></div>
+                            <a href="tel:1500132" class="btn btn-dark fw-bold">1500132</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-4 border rounded-3 bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center">
+                            <div><h6 class="fw-bold text-dark m-0">SAR Semarang / Damkar</h6><small class="text-muted">Bantuan Perahu Karet Lapangan</small></div>
+                            <a href="tel:024113" class="btn btn-warning text-dark fw-bold">(024) 113</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="page-dashboard" class="app-page-section">
+        <div class="container my-5">
+            <h3 class="fw-bold text-dark mb-4"><i class="bi bi-cpu-fill text-primary me-2"></i>Panel Monitoring Parameter Cuaca & Sungai</h3>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="p-3 bg-white border rounded-3 d-flex align-items-center gap-3">
+                        <div class="fs-3 text-success"><i class="bi bi-check-circle-fill"></i></div>
+                        <div><h6 class="fw-bold m-0" id="stat-pompa">13 / 15</h6><small class="text-muted">Rumah Pompa Optimal</small></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-white border rounded-3 d-flex align-items-center gap-3">
+                        <div class="fs-3 text-primary"><i class="bi bi-droplet-half"></i></div>
+                        <div><h6 class="fw-bold m-0">82%</h6><small class="text-muted">Kelembaban Udara Kota</small></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-white border rounded-3 d-flex align-items-center gap-3">
+                        <div class="fs-3 text-warning"><i class="bi bi-wind"></i></div>
+                        <div><h6 class="fw-bold m-0">14 km/h</h6><small class="text-muted">Kecepatan Angin Barat</small></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-white border rounded-3 d-flex align-items-center gap-3">
+                        <div class="fs-3 text-danger"><i class="bi bi-shield-fill-exclamation"></i></div>
+                        <div><h6 class="fw-bold m-0">2 Sektor</h6><small class="text-muted">Siaga Luapan Genangan</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-lg-4">
+                    <div class="premium-card text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                        <h6 class="text-white-50">Cuaca Hari Ini (Real-Time)</h6>
+                        <h1 class="display-3 fw-bold my-2">28°C</h1>
+                        <p class="m-0"><i class="bi bi-cloud-rain-heavy text-info me-2"></i> Hujan Tingkat Sedang-Lebat</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="premium-card">
+                        <h6 class="text-muted fw-bold">Prakiraan Beberapa Jam Ke Depan</h6>
+                        <div class="d-flex flex-column gap-2 mt-2">
+                            <div class="d-flex justify-content-between border-bottom py-1 small"><span>Pukul 15:00 WIB</span><strong class="text-primary">Hujan Petir (31°C)</strong></div>
+                            <div class="d-flex justify-content-between border-bottom py-1 small"><span>Pukul 18:00 WIB</span><strong class="text-warning">Hujan Ringan (27°C)</strong></div>
+                            <div class="d-flex justify-content-between py-1 small"><span>Pukul 21:00 WIB</span><strong>Berawan Tebal (25°C)</strong></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="premium-card">
+                        <h6 class="text-muted fw-bold">Prakiraan Cuaca 7 Hari Ke Depan</h6>
+                        <div class="overflow-y-auto" style="max-height: 120px;">
+                            <table class="table table-sm table-borderless m-0 small">
+                                <tbody>
+                                    <tr><td>Senin</td><td><i class="bi bi-cloud-rain"></i> Hujan</td><td>29°C</td></tr>
+                                    <tr><td>Selasa</td><td><i class="bi bi-cloud-rain-heavy"></i> Lebat</td><td>28°C</td></tr>
+                                    <tr><td>Rabu</td><td><i class="bi bi-cloud-sun"></i> Berawan</td><td>31°C</td></tr>
+                                    <tr><td>Kamis</td><td><i class="bi bi-sun"></i> Cerah</td><td>33°C</td></tr>
+                                    <tr><td>Jumat</td><td><i class="bi bi-cloud-rain"></i> Hujan</td><td>30°C</td></tr>
+                                    <tr><td>Sabtu</td><td><i class="bi bi-cloud-rain"></i> Hujan</td><td>29°C</td></tr>
+                                    <tr><td>Minggu</td><td><i class="bi bi-cloud-sun"></i> Berawan</td><td>31°C</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="premium-card">
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="riverLevelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="premium-card">
+                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-gear-wide-connected text-danger me-2"></i>Log Aktivitas Rumah Pompa Air Kota</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small">
+                                <thead class="table-light">
+                                    <tr><th>Nama Rumah Pompa</th><th>Jumlah Pompa</th><th>Kapasitas Buang</th><th>Status Mesin</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Rumah Pompa Pasar Waru</td><td>4 Unit</td><td>2.500 Liter/dtk</td><td><span class="badge bg-success">Aktif Normal</span></td></tr>
+                                    <tr><td>Rumah Pompa Kaligawe</td><td>3 Unit</td><td>1.800 Liter/dtk</td><td><span class="badge bg-success">Aktif Normal</span></td></tr>
+                                    <tr><td>Rumah Pompa Banger</td><td>6 Unit</td><td>6.000 Liter/dtk</td><td><span class="badge bg-danger">Siaga Tinggi</span></td></tr>
+                                    <tr><td>Rumah Pompa Kandang Kuda</td><td>2 Unit</td><td>1.000 Liter/dtk</td><td><span class="badge bg-success">Aktif Normal</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-map" class="app-page-section">
+        <div class="map-viewport-wrapper">
+            
+            <div class="si-penerang-sidebar">
+                <div class="sidebar-header-title">
+                    <i class="bi bi-sliders me-2"></i> Panel Kontrol
+                </div>
+                <div class="sidebar-nav-tabs">
+                    <div id="tab-layers-btn" class="sidebar-tab-item active-tab" onclick="switchSidebarTab('layers')"><i class="bi bi-layer-forward me-1"></i> Layers</div>
+                    <div id="tab-stat-btn" class="sidebar-tab-item" onclick="switchSidebarTab('statistik')"><i class="bi bi-bar-chart-line me-1"></i> Statistik</div>
+                    <div id="tab-cari-btn" class="sidebar-tab-item" onclick="switchSidebarTab('layers'); document.getElementById('input-geo-search').focus()"><i class="bi bi-search me-1"></i> Cari</div>
+                </div>
+                
+                <div class="sidebar-content-scroll">
+                    
+                    <div id="tab-content-layers" class="sidebar-tab-content active-content">
+                        <div class="position-relative mb-3">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" id="input-geo-search" class="form-control" placeholder="Cari wilayah Semarang..." oninput="executeGeoSearch(this.value)">
+                            </div>
+                            <div id="search-results-output" class="search-results-box shadow d-none"></div>
+                        </div>
+
+                        <div class="section-group-box">
+                            <div class="section-group-title"><i class="bi bi-map-fill text-success"></i> Batas Administratif</div>
+                            <div class="layer-checkbox-item">
+                                <span>Batas Kota Semarang</span>
+                                <input type="checkbox" id="chk-batas-kota" checked onchange="toggleLayerGroup('kota', this.checked)">
+                            </div>
+                            <div class="layer-checkbox-item">
+                                <span>Sungai</span>
+                                <input type="checkbox" id="chk-batas-kec" checked onchange="toggleLayerGroup('sungai', this.checked)">
+                            </div>
+                            <div class="layer-checkbox-item">
+                                <span>Sebaran Rumah Pompa</span>
+                                <input type="checkbox" id="chk-peta-poly" checked onchange="toggleLayerGroup('pompa', this.checked)">
+                            </div>
+                        </div>
+
+                        <div class="section-group-box">
+                            <div class="section-group-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Parameter Risiko Banjir</div>
+                            <div class="layer-checkbox-item">
+                                <span><i class="bi bi-circle-fill text-warning me-1 small"></i> Resiko Banjir</span>
+                                <input type="checkbox" id="chk-prediksi" checked onchange="toggleLayerGroup('prediksi', this.checked)">
+                            </div>
+                            <div class="layer-checkbox-item">
+                                <span><i class="bi bi-geo-alt-fill text-danger me-1 small"></i> Titik Evakuasi</span>
+                                <input type="checkbox" id="chk-rawan" checked onchange="toggleLayerGroup('rawan', this.checked)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-statistik" class="sidebar-tab-content">
+                        <div class="section-group-box">
+                            <div class="section-group-title"><i class="bi bi-bar-chart-fill text-danger"></i> Distribusi Titik Banjir</div>
+                            <p class="text-muted" style="font-size: 11px;">Grafik spasial sebaran gabungan titik rawan kritis dan prediksi genangan air di Kota Semarang:</p>
+                            <div style="height: 180px; position: relative;" class="mb-3">
+                                <canvas id="mapMiniStatsChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="section-group-box">
+                            <div class="section-group-title"><i class="bi bi-pie-chart-fill text-warning"></i> Tingkat Kepadatan Risiko</div>
+                            <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                                <span>Kecamatan Genuk / Kaligawe</span>
+                                <span class="badge bg-danger">Kritis (45%)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                                <span>Semarang Utara / Pesisir</span>
+                                <span class="badge bg-danger">Kritis (35%)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2 small">
+                                <span>Semarang Tengah / Barat</span>
+                                <span class="badge bg-warning text-dark">Sedang (20%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="ringkasan-spasial-container">
+                    <div class="ringkasan-title"><i class="bi bi-grid-1x2-fill me-1"></i> Ringkasan Data Spasial</div>
+                    <div class="ringkasan-grid">
+                        <div class="ringkasan-badge-card"><h5 id="lbl-total-pred">0</h5><span>Prediksi</span></div>
+                        <div class="ringkasan-badge-card"><h5 id="lbl-total-rawan">0</h5><span>Rawan</span></div>
+                        <div class="ringkasan-badge-card"><h5 id="lbl-total-posko">0</h5><span>Posko</span></div>
+                        <div class="ringkasan-badge-card"><h5 id="lbl-total-muara">0</h5><span>Muara</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="custom-zoom-controls">
+                <div class="zoom-btn" onclick="map.zoomIn()">+</div>
+                <div class="zoom-btn" onclick="map.zoomOut()">-</div>
+            </div>
+
+            <div class="map-floating-action-box">
+                <button class="btn-floating-tool" onclick="resetMapViewState()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+                <button class="btn-floating-tool" id="btn-report" onclick="activateReportMode()"><i class="bi bi-pin-map-fill text-danger"></i> Lokasi</button>
+            </div>
+
+            <div class="basemap-selector-bottom-right">
+                <div class="text-muted small mb-1" style="font-size: 9px; text-transform: uppercase;">Peta Dasar</div>
+                <label class="basemap-option-radio">
+                    <input type="radio" name="base_layer" value="light" checked onchange="switchBasemapEngine(this.value)"> <span>Light</span>
+                </label>
+                <label class="basemap-option-radio">
+                    <input type="radio" name="base_layer" value="satelit" onchange="switchBasemapEngine(this.value)"> <span>Satelit</span>
+                </label>
+                <label class="basemap-option-radio">
+                    <input type="radio" name="base_layer" value="street" onchange="switchBasemapEngine(this.value)"> <span>Street</span>
+                </label>
+            </div>
+
+            <div id="map-engine"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="boundary-data.js"></script>
+    <script>
+        let map, chartInstance, miniMapChartInstance;
+        let isReportMode = false;
+
+        // CONNECTOR BASEMAPS ENGINE
+        const basemaps = {
+            light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; CartoDB' }),
+            satelit: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' }),
+            street: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM' })
+        };
+
+        // LAYER GROUPS FOR TOGGLING
+        const layers = {
+            kota: L.layerGroup(),
+            kecamatan: L.layerGroup(),
+            polygon: L.layerGroup(),
+            sungai: L.layerGroup(),
+            pompa: L.layerGroup(),
+            prediksi: L.layerGroup(),
+            rawan: L.layerGroup(),
+            kumpul: L.layerGroup(),
+            muara: L.layerGroup()
+        };
+
+        function updateEdukasiMasyarakat(val) {
+            const box = document.getElementById('box-edukasi-konten');
+            if(val === 'normal') {
+                box.innerHTML = `<h6 class="fw-bold text-success mb-1">🟢 Aman & Kondusif</h6><p class="small text-muted m-0">Tetap bersihkan saluran drainase depan rumah secara berkala, pantau intensitas hujan di dashboard cuaca, dan pastikan tidak membuang sampah ke sungai.</p>`;
+            } else if(val === 'waspada') {
+                box.innerHTML = `<h6 class="fw-bold text-warning mb-1">🟡 Antisipasi Genangan Air</h6><p class="small text-muted m-0">Pindahkan dokumen berharga ke tempat tinggi, cabut stop kontak listrik dekat lantai bawah, dan siapkan powerbank serta obat-obatan dasar.</p>`;
+            } else if(val === 'siaga') {
+                box.innerHTML = `<h6 class="fw-bold text-danger mb-1">🔴 Evakuasi Mandiri Segera</h6><p class="small text-muted m-0">Gunakan sepatu bot jika keluar rumah, kunci pintu, ikuti jalur pengungsian aman menuju titik posko terdekat yang tertera di menu peta, lalu hubungi Call Center 112.</p>`;
+            }
+        }
+
+        function switchAppView(target) {
+            document.querySelectorAll('.app-page-section').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(`page-${target}`).classList.add('active-page');
+            document.querySelectorAll('.navbar-premium button').forEach(b => b.className = "btn btn-sm text-muted fw-bold px-3 rounded-2");
+            const activeBtn = document.getElementById(`nav-btn-${target}`);
+            if(activeBtn) activeBtn.className = "btn btn-sm btn-dark text-white fw-bold px-3 rounded-2";
+
+            if (target === 'dashboard') setTimeout(() => initRiverChart(), 50);
+            if (target === 'map') setTimeout(() => initMapEngineFramework(), 50);
+        }
+
+        function switchSidebarTab(tabKey) {
+            document.querySelectorAll('.sidebar-tab-item').forEach(el => el.classList.remove('active-tab'));
+            document.querySelectorAll('.sidebar-tab-content').forEach(el => el.classList.remove('active-content'));
+            
+            if(tabKey === 'layers') {
+                document.getElementById('tab-layers-btn').classList.add('active-tab');
+                document.getElementById('tab-content-layers').classList.add('active-content');
+            } else if(tabKey === 'statistik') {
+                document.getElementById('tab-stat-btn').classList.add('active-tab');
+                document.getElementById('tab-content-statistik').classList.add('active-content');
+                setTimeout(() => initMapMiniStatsChart(), 50);
+            }
+        }
+
+        function initRiverChart() {
+            if(chartInstance) return;
+            const ctx = document.getElementById('riverLevelChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Banjir Kanal Barat (BKB)', 'Banjir Kanal Timur (BKT)', 'Sungai Garang (Hulu)'],
+                    datasets: [{ label: 'Ketinggian Air Saat Ini (Meter)', data: [2.1, 3.4, 1.8], backgroundColor: ['#3b82f6', '#ef4444', '#eab308'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 5, ticks: { callback: v => v + 'm' } } } }
+            });
+        }
+
+        function updateDashboardCounters(pred, rawan, posko, muara) {
+            const lblPred = document.getElementById('lbl-total-pred');
+            const lblRawan = document.getElementById('lbl-total-rawan');
+            const lblPosko = document.getElementById('lbl-total-posko');
+            const lblMuara = document.getElementById('lbl-total-muara');
+            
+            if(lblPred) lblPred.innerText = pred;
+            if(lblRawan) lblRawan.innerText = rawan;
+            if(lblPosko) lblPosko.innerText = posko;
+            if(lblMuara) lblMuara.innerText = muara;
+        }
+
+        function initMapMiniStatsChart() {
+            if(miniMapChartInstance) return;
+            const ctx = document.getElementById('mapMiniStatsChart').getContext('2d');
+            miniMapChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Rawan Kritis', 'Prediksi Genangan'],
+                    datasets: [{
+                        data: [9, 6],
+                        backgroundColor: ['#dc2626', '#f59e0b'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function initMapEngineFramework() {
+            if (map) { map.invalidateSize(); return; }
+            
+            map = L.map('map-engine', { zoomControl: false }).setView([-6.982, 110.432], 13);
+            basemaps.light.addTo(map);
+            
+            for (let key in layers) { layers[key].addTo(map); }
+            generateSpasialObjects();
+        }
+
+        function utmToWgs84(x, y, zone = 49, south = true) {
+            const a = 6378137;
+            const f = 1 / 298.257223563;
+            const e2 = f * (2 - f);
+            const ePrime2 = e2 / (1 - e2);
+            const k0 = 0.9996;
+            const lon0 = (zone * 6) - 183;
+            const x0 = 500000;
+            const y0 = south ? 10000000 : 0;
+
+            const X = x - x0;
+            const Y = y - y0;
+            const M = Y / k0;
+            const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
+
+            const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+            const phi1 = mu + (3 * e1 / 2 - 27 * e1 * e1 * e1 / 32) * Math.sin(2 * mu)
+                + (21 * e1 * e1 / 16 - 55 * e1 * e1 * e1 * e1 / 32) * Math.sin(4 * mu)
+                + (151 * e1 * e1 * e1 / 96) * Math.sin(6 * mu)
+                + (1097 * e1 * e1 * e1 * e1 / 512) * Math.sin(8 * mu);
+
+            const C1 = ePrime2 * Math.cos(phi1) * Math.cos(phi1);
+            const T1 = Math.tan(phi1) * Math.tan(phi1);
+            const N1 = a / Math.sqrt(1 - e2 * Math.sin(phi1) * Math.sin(phi1));
+            const R1 = a * (1 - e2) / Math.pow(1 - e2 * Math.sin(phi1) * Math.sin(phi1), 1.5);
+            const D = X / (N1 * k0);
+
+            const lat = phi1 - (N1 * Math.tan(phi1) / R1) * (
+                D * D / 2
+                - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ePrime2) * Math.pow(D, 4) / 24
+                + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ePrime2 - 3 * C1 * C1) * Math.pow(D, 6) / 720
+            );
+
+            const lon = (lon0 * Math.PI / 180) + (
+                D - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+                + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ePrime2 + 24 * T1 * T1) * Math.pow(D, 5) / 120
+            ) / Math.cos(phi1);
+
+            return {
+                lat: lat * 180 / Math.PI,
+                lng: lon * 180 / Math.PI
+            };
+        }
+
+        function normalizeEsriJsonToGeoJson(data) {
+            if (!data || typeof data !== 'object') return null;
+
+            if (data.type === 'FeatureCollection') {
+                return data;
+            }
+
+            const spatialReferenceWkid = data && data.spatialReference && (data.spatialReference.wkid || data.spatialReference.latestWkid);
+            const useUtmConversion = spatialReferenceWkid && spatialReferenceWkid !== 4326;
+
+            if (data.features && Array.isArray(data.features) && data.features.length > 0) {
+                const normalizedFeatures = data.features
+                    .filter(feature => feature && (feature.geometry || feature.attributes || feature.properties))
+                    .map(feature => {
+                        const properties = feature.attributes || feature.properties || {};
+                        const geometry = feature.geometry;
+
+                        if (geometry && Number.isFinite(geometry.x) && Number.isFinite(geometry.y)) {
+                            return {
+                                type: 'Feature',
+                                properties,
+                                geometry: {
+                                    type: 'Point',
+                                    coordinates: [geometry.x, geometry.y]
+                                }
+                            };
+                        }
+
+                        if (geometry && Array.isArray(geometry.paths)) {
+                            return {
+                                type: 'Feature',
+                                properties,
+                                geometry: {
+                                    type: 'MultiLineString',
+                                    coordinates: geometry.paths.map(path => path.map(point => {
+                                        const [x, y] = point;
+                                        const converted = useUtmConversion ? utmToWgs84(x, y, 49, true) : { lng: x, lat: y };
+                                        return [converted.lng, converted.lat];
+                                    }))
+                                }
+                            };
+                        }
+
+                        if (geometry && geometry.type) {
+                            return {
+                                type: 'Feature',
+                                properties,
+                                geometry
+                            };
+                        }
+
+                        return null;
+                    })
+                    .filter(Boolean);
+
+                if (normalizedFeatures.length > 0) {
+                    return {
+                        type: 'FeatureCollection',
+                        features: normalizedFeatures
+                    };
+                }
+            }
+
+            return data;
+        }
+
+        async function loadJsonFromCandidates(candidates, fallbackMessage = 'Data spasial tidak dapat dibaca') {
+            let lastError = null;
+            for (const candidate of candidates) {
+                try {
+                    const response = await fetch(candidate);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+            throw lastError || new Error(fallbackMessage);
+        }
+
+        async function loadBoundaryData() {
+            if (window.boundaryDataRaw) {
+                const geoJsonData = normalizeEsriJsonToGeoJson(window.boundaryDataRaw);
+                if (geoJsonData && geoJsonData.features && geoJsonData.features.length > 0) {
+                    return geoJsonData;
+                }
+            }
+
+            const candidates = [
+                'Batas_Admin_Kota_Semarang_Fe.json',
+                'Batas_Admin_Kota_Semarang_Fe.geojson.json'
+            ];
+
+            try {
+                const rawData = await loadJsonFromCandidates(candidates, 'Tidak dapat membaca file batas kecamatan');
+                const geoJsonData = normalizeEsriJsonToGeoJson(rawData);
+                if (geoJsonData && geoJsonData.features && geoJsonData.features.length > 0) {
+                    return geoJsonData;
+                }
+            } catch (error) {
+                console.error('Gagal memuat batas kecamatan:', error);
+            }
+
+            throw new Error('Tidak dapat membaca file batas kecamatan');
+        }
+
+        function generateSpasialObjects() {
+            for (let key in layers) {
+                layers[key].clearLayers();
+            }
+
+            const fallbackBoundary = {
+                type: 'FeatureCollection',
+                features: [{
+                    type: 'Feature',
+                    properties: { KEC: 'Semarang' },
+                    geometry: {
+                        type: 'Polygon',
+                        coordinates: [[
+                            [110.293, -6.950],
+                            [110.470, -6.950],
+                            [110.470, -7.140],
+                            [110.293, -7.140],
+                            [110.293, -6.950]
+                        ]]
+                    }
+                }]
+            };
+
+            // 1. Memuat Poligon Batas Kecamatan + Auto Zoom ke Lokasi Data
+            loadBoundaryData()
+                .then(data => {
+                    let geoLayer = L.geoJSON(data, {
+                        style: { color: "#9333ea", weight: 2, fillOpacity: 0.04, dashArray: '4, 4' },
+                        onEachFeature: function(f, l) {
+                            let nama = f.properties.KEC || f.properties.Nama_Kecam || f.properties.WAKLDM || "Kecamatan";
+                            l.bindPopup(`<b>Kecamatan:</b> ${nama}`);
+                        }
+                    }).addTo(layers.kecamatan);
+
+                    if (data.features && data.features.length > 0) {
+                        try { map.fitBounds(geoLayer.getBounds()); } catch (e) { map.setView([-6.982, 110.432], 11); }
+                    }
+                })
+                .catch(err => {
+                    console.error("Gagal memuat GeoJSON Kecamatan:", err);
+                    L.geoJSON(fallbackBoundary, {
+                        style: { color: "#9333ea", weight: 2, fillOpacity: 0.04, dashArray: '4, 4' }
+                    }).addTo(layers.kecamatan);
+                    map.setView([-6.982, 110.432], 11);
+                });
+
+            // 2. Memuat Jalur Aliran Sungai
+            loadJsonFromCandidates([
+                'SUNGAI_LN_25K_FeaturesToJSON.geojson.json',
+                'SUNGAI_LN_25K_FeaturesToJSON.geojson'
+            ], 'Tidak dapat membaca data sungai').then(rawData => {
+                const data = normalizeEsriJsonToGeoJson(rawData);
+                L.geoJSON(data, {
+                    style: { color: "#3b82f6", weight: 3, opacity: 0.85 },
+                    onEachFeature: function(f, l) {
+                        let namaSungai = f.properties.NAMOBJ || f.properties.Name || "Jalur Aliran Sungai";
+                        l.bindPopup(`<b>Sungai:</b> ${namaSungai}`);
+                    }
+                }).addTo(layers.sungai);
+            }).catch(err => console.error("Gagal memuat GeoJSON Sungai:", err));
+
+            // 3. Memuat Sebaran Rumah Pompa dari file titik
+            loadJsonFromCandidates([
+                'Points_FeaturesToJSON.geojson.json',
+                'Points_FeaturesToJSON.geojson'
+            ], 'Tidak dapat membaca data titik').then(rawData => {
+                const data = normalizeEsriJsonToGeoJson(rawData);
+                let countPosko = 0;
+
+                L.geoJSON(data, {
+                    pointToLayer: function(f, latlng) {
+                        countPosko++;
+                        return L.marker(latlng, {
+                            icon: L.divIcon({
+                                html: '<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)"><i class="bi bi-fan" style="color:#dc2626;font-size:14px"></i></div>',
+                                className: 'bg-transparent border-0',
+                                iconSize: [24, 24],
+                                iconAnchor: [12, 12]
+                            })
+                        }).addTo(layers.pompa);
+                    },
+                    onEachFeature: function(f, l) {
+                        let namaTitik = f.properties.Name || f.properties.nama || f.properties.NAMOBJ || "Rumah Pompa";
+                        l.bindPopup(`<b>Rumah Pompa:</b><br>${namaTitik}`);
+                    }
+                });
+
+                updateDashboardCounters(0, 0, countPosko, 0);
+            }).catch(err => console.error("Gagal memuat GeoJSON Titik Objek:", err));
+
+            // 4. Memuat Titik Rawan Banjir (untuk checkbox "Resiko Banjir" -> layer prediksi)
+            loadJsonFromCandidates([
+                'Titik Rawan Banjir.json',
+                'Titik_Rawan_Banjir.json'
+            ], 'Tidak dapat membaca data titik rawan').then(rawData => {
+                const data = normalizeEsriJsonToGeoJson(rawData);
+                let countRawan = 0;
+
+                L.geoJSON(data, {
+                    pointToLayer: function(f, latlng) {
+                        countRawan++;
+                        return L.marker(latlng, {
+                            icon: L.divIcon({
+                                html: '<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)"><i class="bi bi-exclamation-circle-fill" style="color:#f59e0b;font-size:14px"></i></div>',
+                                className: 'bg-transparent border-0',
+                                iconSize: [24, 24],
+                                iconAnchor: [12, 12]
+                            })
+                        }).addTo(layers.prediksi);
+                    },
+                    onEachFeature: function(f, l) {
+                        let namaTitik = f.properties.Name || f.properties.nama || "Titik Rawan Banjir";
+                        l.bindPopup(`<b>Titik Rawan Banjir:</b><br>${namaTitik}`);
+                    }
+                });
+
+                // Update counter rawan di dashboard
+                const lblRawan = document.getElementById('lbl-total-rawan');
+                if(lblRawan) lblRawan.innerText = countRawan;
+            }).catch(err => console.error("Gagal memuat data Titik Rawan Banjir:", err));
+
+            // 5. Memuat Titik Evakuasi (untuk checkbox "Titik Evakuasi" -> layer rawan)
+            loadJsonFromCandidates([
+                'Titik Evakuasi.json',
+                'Ttitik Evakuasi.json'
+            ], 'Tidak dapat membaca data titik evakuasi').then(rawData => {
+                const data = normalizeEsriJsonToGeoJson(rawData);
+                let countEvakuasi = 0;
+
+                L.geoJSON(data, {
+                    pointToLayer: function(f, latlng) {
+                        countEvakuasi++;
+                        return L.marker(latlng, {
+                            icon: L.divIcon({
+                                html: '<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #dc2626;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)"><i class="bi bi-geo-alt-fill" style="color:#dc2626;font-size:14px"></i></div>',
+                                className: 'bg-transparent border-0',
+                                iconSize: [24, 24],
+                                iconAnchor: [12, 12]
+                            })
+                        }).addTo(layers.rawan);
+                    },
+                    onEachFeature: function(f, l) {
+                        let namaTitik = f.properties.Name || f.properties.nama || "Titik Evakuasi";
+                        l.bindPopup(`<b>Titik Evakuasi:</b><br>${namaTitik}`);
+                    }
+                });
+            }).catch(err => console.error("Gagal memuat data Titik Evakuasi:", err));
+        }
+
+        function toggleLayerGroup(key, isChecked) {
+            if(isChecked) { map.addLayer(layers[key]); } 
+            else { map.removeLayer(layers[key]); }
+        }
+
+        function switchBasemapEngine(type) {
+            for (let key in basemaps) { map.removeLayer(basemaps[key]); }
+            basemaps[type].addTo(map);
+        }
+
+        function resetMapViewState() {
+            map.setView([-6.982, 110.432], 13);
+        }
+
+        function activateReportMode() {
+            isReportMode = !isReportMode;
+            const btn = document.getElementById('btn-report');
+            btn.className = isReportMode ? "btn-floating-tool bg-danger text-white" : "btn-floating-tool";
+            alert(isReportMode ? "Mode Pin Aktif! Klik di mana saja pada peta untuk menandai laporan." : "Mode Pin Dinonaktifkan.");
+            
+            if(isReportMode) {
+                map.once('click', function(e) {
+                    let txt = prompt("Masukkan laporan kebencanaan:");
+                    if(txt) {
+                        L.marker(e.latlng).addTo(map).bindPopup(`<b>Laporan Lapangan:</b><br>${txt}`).openPopup();
+                    }
+                    activateReportMode();
+                });
+            }
+        }
+
+        async function executeGeoSearch(val) {
+            const outputBox = document.getElementById('search-results-output');
+            if (val.length < 3) { outputBox.classList.add('d-none'); return; }
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${val}+Semarang`);
+                const items = await res.json();
+                if(items.length === 0) return;
+                outputBox.innerHTML = ""; outputBox.classList.remove('d-none');
+                items.slice(0, 4).forEach(item => {
+                    outputBox.innerHTML += `<div class="p-2 border-bottom small text-dark" style="cursor:pointer" onclick="panToLocation(${item.lat}, ${item.lon})"><i class="bi bi-geo-alt text-muted"></i> ${item.display_name.substring(0, 42)}...</div>`;
+                });
+            } catch (e) {}
+        }
+
+        function panToLocation(lat, lon) {
+            map.setView([lat, lon], 15);
+            L.marker([lat, lon]).addTo(map).bindPopup("Lokasi Fokus").openPopup();
+            document.getElementById('search-results-output').classList.add('d-none');
+        }
+    </script>
+</body>
+</html>
